@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Manim Scene Builder</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --panel: #0f1621;
+      --muted: #90a4ae;
+      --text: #e6f1f5;
+      --accent: #00e5ff;
+      --accent-2: #4dd0e1;
+      --warn: #ffb74d;
+      --error: #ef5350;
+      --ok: #66bb6a;
+      --border: #223247;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--text); background: radial-gradient(1200px 800px at 20% -10%, #102030 0%, var(--bg) 50%);
+    }
+
+    header { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--border); background: rgba(15,22,33,0.7); backdrop-filter: saturate(1.2) blur(8px); position: sticky; top: 0; z-index: 10; }
+    header h1 { font-size: 18px; margin: 0; letter-spacing: 0.2px; }
+    header .badge { color: var(--bg); background: linear-gradient(90deg, var(--accent), var(--accent-2)); padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+
+    .wrap { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 14px; padding: 14px; }
+    .card { background: linear-gradient(180deg, rgba(17,25,37,0.9), rgba(13,19,29,0.9)); border: 1px solid var(--border); border-radius: 14px; overflow: clip; box-shadow: 0 10px 30px rgba(0,0,0,0.25); }
+    .card h2 { font-size: 14px; letter-spacing: 0.3px; color: var(--accent-2); margin: 0 0 8px 0; }
+    .card .head { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 0 12px; }
+    .card .body { padding: 12px; }
+
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row { display: grid; grid-template-columns: 160px 1fr; gap: 10px; align-items: center; margin-bottom: 8px; }
+    label { font-size: 12px; color: var(--muted); }
+
+    input[type="text"], input[type="url"], input[type="number"], select, textarea {
+      width: 100%; background: #0e1521; color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; outline: none;
+    }
+    textarea { min-height: 160px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 12px; }
+
+    .btnbar { display: flex; flex-wrap: wrap; gap: 8px; }
+    button { background: #122033; color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; cursor: pointer; font-weight: 600; font-size: 12px; letter-spacing: 0.2px; }
+    button:hover { border-color: var(--accent-2); box-shadow: 0 0 0 2px rgba(77,208,225,0.15) inset; }
+    button.primary { background: linear-gradient(120deg, #0e2630, #0e3941); border-color: #1e3a4a; }
+    button.cta { background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: #00232a; border: none; }
+
+    .muted { color: var(--muted); font-size: 12px; }
+    .warn { color: var(--warn); }
+    .ok { color: var(--ok); }
+    .error { color: var(--error); }
+
+    iframe { width: 100%; height: 500px; border: none; border-top: 1px solid var(--border); }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border-bottom: 1px solid var(--border); padding: 6px 8px; font-size: 12px; }
+    th { text-align: left; color: var(--muted); font-weight: 600; }
+    td input { width: 100%; background: transparent; color: var(--text); border: none; outline: none; padding: 4px; }
+    td.center { text-align: center; }
+
+    .preview { background: #0b1320; border: 1px dashed var(--border); border-radius: 12px; padding: 10px; white-space: pre-wrap; word-break: break-word; max-height: 260px; overflow: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+
+    .footer { padding: 8px 14px 18px; display: flex; gap: 10px; align-items: center; }
+
+    @media (max-width: 980px) {
+      .wrap { grid-template-columns: 1fr; }
+      iframe { height: 360px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Manim Scene Builder</h1>
+    <div class="badge">tldraw → JSON → Make → Drive → Manim</div>
+  </header>
+
+  <div class="wrap">
+    <!-- Left: tldraw + Steps -->
+    <section class="card">
+      <div class="head">
+        <h2>tldraw canvas</h2>
+        <div class="btnbar">
+          <button onclick="loadTldraw()">Load board</button>
+          <button onclick="openInNew()">Open in new tab</button>
+        </div>
+      </div>
+      <div class="body">
+        <div class="row">
+          <label for="tldrawUrl">tldraw board URL</label>
+          <input id="tldrawUrl" type="url" placeholder="https://www.tldraw.com/r/…" />
+        </div>
+        <iframe id="tldrawFrame" title="tldraw"></iframe>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="head">
+        <h2>Scene details</h2>
+        <div class="btnbar">
+          <button onclick="saveDraft()">Save draft</button>
+          <button onclick="loadDraft()">Load draft</button>
+          <button onclick="clearDraft()">Clear</button>
+        </div>
+      </div>
+      <div class="body">
+        <div class="grid2">
+          <div class="row"><label for="sceneTitle">Scene title</label><input id="sceneTitle" type="text" placeholder="GradientExplanation"/></div>
+          <div class="row">
+            <label for="cameraMode">Camera</label>
+            <select id="cameraMode">
+              <option value="Static">Static</option>
+              <option value="Moving" selected>Moving</option>
+              <option value="ThreeD">ThreeD</option>
+            </select>
+          </div>
+          <div class="row"><label for="canvasW">Canvas width</label><input id="canvasW" type="number" min="64" step="1" value="1200"/></div>
+          <div class="row"><label for="canvasH">Canvas height</label><input id="canvasH" type="number" min="64" step="1" value="800"/></div>
+          <div class="row"><label for="webhookUrl">Make webhook URL</label><input id="webhookUrl" type="url" placeholder="https://hook.eu1.make.com/…"/></div>
+          <div class="row" style="grid-column: 1 / -1; align-items: start;">
+            <label for="canvasJson">Canvas JSON (paste from tldraw → Export → JSON)</label>
+            <textarea id="canvasJson" placeholder="{ \"document\": { … } }"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="head">
+        <h2>Steps</h2>
+        <div class="btnbar">
+          <button class="primary" onclick="addRow()">Add</button>
+          <button onclick="dupSelected()">Duplicate</button>
+          <button onclick="delSelected()">Delete</button>
+          <button onclick="moveSelected(-1)">Move up</button>
+          <button onclick="moveSelected(1)">Move down</button>
+        </div>
+      </div>
+      <div class="body">
+        <table id="stepsTable">
+          <thead>
+            <tr>
+              <th style="width:28px"><input type="checkbox" id="selAll" onclick="toggleAll(this)"></th>
+              <th style="width:44px">#</th>
+              <th style="width:120px">Target</th>
+              <th>Instruction</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <p class="muted" style="margin-top:8px">Use targets that match tldraw shape ids or your own labels (for later mapping).</p>
+      </div>
+    </section>
+
+    <!-- Right: Preview + Send -->
+    <section class="card">
+      <div class="head">
+        <h2>Preview and send</h2>
+        <div class="btnbar">
+          <button onclick="buildPreview()">Preview JSON</button>
+          <button class="cta" onclick="sendWebhook()">Send to Make</button>
+        </div>
+      </div>
+      <div class="body">
+        <div id="status" class="muted">Fill fields, add steps, then preview.</div>
+        <div id="preview" class="preview" aria-live="polite"></div>
+      </div>
+      <div class="footer">
+        <span class="muted">Tip: test with a temporary URL from <a href="https://webhook.site" target="_blank" rel="noreferrer">webhook.site</a>.</span>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ---------- Utilities ----------
+    const $ = (sel, root=document) => root.querySelector(sel);
+    const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+
+    function uid() { return Math.random().toString(36).slice(2, 9); }
+
+    function showStatus(msg, cls="muted") {
+      const el = $("#status"); el.className = cls; el.textContent = msg;
+    }
+
+    function safeParseJSON(text) {
+      if (!text || !text.trim()) return null;
+      try { return JSON.parse(text); } catch (e) { return { __error: String(e) }; }
+    }
+
+    function getSteps() {
+      const rows = $$("#stepsTable tbody tr");
+      return rows.map((tr, idx) => ({
+        n: Number($(".col-n", tr).value || (idx+1)),
+        target: $(".col-target", tr).value.trim(),
+        instruction: $(".col-instr", tr).value.trim(),
+      })).filter(s => s.instruction.length > 0);
+    }
+
+    function setSteps(steps=[]) {
+      const tb = $("#stepsTable tbody"); tb.innerHTML = "";
+      steps.forEach(s => addRow(s));
+      renumber();
+    }
+
+    function renumber() {
+      $$("#stepsTable tbody tr").forEach((tr, i) => {
+        $(".col-n", tr).value = i + 1;
+      });
+    }
+
+    // ---------- tldraw ----------
+    function loadTldraw() {
+      const url = $("#tldrawUrl").value.trim();
+      if (!url) { showStatus("Enter a tldraw board URL.", "warn"); return; }
+      $("#tldrawFrame").src = url;
+      showStatus("Board loaded in the iframe.", "ok");
+      persist();
+    }
+
+    function openInNew() {
+      const url = $("#tldrawUrl").value.trim();
+      if (url) window.open(url, "_blank");
+    }
+
+    // ---------- Steps table controls ----------
+    function addRow(prefill={}) {
+      const tb = $("#stepsTable tbody");
+      const tr = document.createElement("tr"); tr.dataset.id = uid();
+      tr.innerHTML = `
+        <td class="center"><input type="checkbox" class="sel"/></td>
+        <td><input type="number" class="col-n" min="1" step="1" value="${prefill.n ?? tb.children.length + 1}"></td>
+        <td><input type="text" class="col-target" placeholder="t1" value="${prefill.target ?? ""}"></td>
+        <td><input type="text" class="col-instr" placeholder="Write equation; surround with AQUA." value="${prefill.instruction ?? ""}"></td>
+      `;
+      tb.appendChild(tr);
+      persist();
+    }
+
+    function selectedRows() { return $$("#stepsTable tbody tr").filter(tr => $(".sel", tr).checked); }
+
+    function dupSelected() {
+      const rows = selectedRows(); if (!rows.length) return;
+      rows.forEach(tr => addRow({
+        n: Number($(".col-n", tr).value),
+        target: $(".col-target", tr).value,
+        instruction: $(".col-instr", tr).value,
+      }));
+      renumber(); persist();
+    }
+
+    function delSelected() {
+      const rows = selectedRows(); rows.forEach(tr => tr.remove());
+      renumber(); persist();
+    }
+
+    function moveSelected(dir) {
+      const tb = $("#stepsTable tbody");
+      const rows = selectedRows(); if (!rows.length) return;
+      const all = $$("#stepsTable tbody tr");
+      if (dir < 0) {
+        rows.forEach(tr => { const i = all.indexOf(tr); if (i > 0) tb.insertBefore(tr, all[i-1]); });
+      } else {
+        rows.slice().reverse().forEach(tr => { const i = all.indexOf(tr); if (i < all.length - 1) tb.insertBefore(all[i+1], tr); });
+      }
+      renumber(); persist();
+    }
+
+    function toggleAll(master) { $$("#stepsTable .sel").forEach(cb => cb.checked = master.checked); }
+
+    // ---------- Payload ----------
+    function buildPayload() {
+      const title = $("#sceneTitle").value.trim() || "UntitledScene";
+      const camera = $("#cameraMode").value;
+      const width = Number($("#canvasW").value || 1200);
+      const height = Number($("#canvasH").value || 800);
+      const canvasJson = safeParseJSON($("#canvasJson").value);
+
+      if (canvasJson && canvasJson.__error) {
+        throw new Error("Canvas JSON parse error: " + canvasJson.__error);
+      }
+
+      const payload = {
+        scene_title: title,
+        camera: camera,
+        canvas: {
+          origin: "top-left",
+          width: width,
+          height: height,
+          shapes: canvasJson || {},
+        },
+        steps: getSteps(),
+        meta: {
+          app: "manim-scene-builder",
+          tldraw_url: $("#tldrawUrl").value.trim() || null,
+          created_at: new Date().toISOString(),
+          version: 1
+        }
+      };
+      return payload;
+    }
+
+    function buildPreview() {
+      try {
+        const payload = buildPayload();
+        const text = JSON.stringify(payload, null, 2);
+        $("#preview").textContent = text;
+        showStatus("Preview built.", "ok");
+        persist();
+      } catch (e) {
+        showStatus(e.message, "error");
+      }
+    }
+
+    async function sendWebhook() {
+      const url = $("#webhookUrl").value.trim();
+      if (!url) { showStatus("Enter a Make webhook URL.", "warn"); return; }
+      try {
+        const payload = buildPayload();
+        const res = await Promise.race([
+          fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }),
+          new Promise((_, rej) => setTimeout(() => rej(new Error("Request timed out")), 20000))
+        ]);
+        const text = await res.text();
+        $("#preview").textContent = text || "(No response body)";
+        showStatus(res.ok ? "Sent to Make. Response received." : `Error ${res.status}: ${res.statusText}`, res.ok ? "ok" : "error");
+        persist();
+      } catch (e) {
+        showStatus(e.message, "error");
+      }
+    }
+
+    // ---------- Persistence ----------
+    const KEY = "msb_draft_v1";
+    function snapshot() {
+      return {
+        tldrawUrl: $("#tldrawUrl").value,
+        sceneTitle: $("#sceneTitle").value,
+        cameraMode: $("#cameraMode").value,
+        canvasW: $("#canvasW").value,
+        canvasH: $("#canvasH").value,
+        webhookUrl: $("#webhookUrl").value,
+        canvasJson: $("#canvasJson").value,
+        steps: getSteps(),
+      };
+    }
+    function restore(data) {
+      if (!data) return;
+      $("#tldrawUrl").value = data.tldrawUrl || "";
+      $("#sceneTitle").value = data.sceneTitle || "";
+      $("#cameraMode").value = data.cameraMode || "Moving";
+      $("#canvasW").value = data.canvasW || 1200;
+      $("#canvasH").value = data.canvasH || 800;
+      $("#webhookUrl").value = data.webhookUrl || "";
+      $("#canvasJson").value = data.canvasJson || "";
+      setSteps(Array.isArray(data.steps) ? data.steps : []);
+    }
+    function persist() { localStorage.setItem(KEY, JSON.stringify(snapshot())); }
+
+    function saveDraft() { persist(); showStatus("Draft saved locally.", "ok"); }
+    function loadDraft() { restore(JSON.parse(localStorage.getItem(KEY) || "{}")); showStatus("Draft loaded.", "ok"); }
+    function clearDraft() { localStorage.removeItem(KEY); showStatus("Cleared saved draft.", "warn"); }
+
+    // ---------- Boot ----------
+    (function init() {
+      // Add one default row for convenience
+      setSteps([{ n: 1, target: "t1", instruction: "Write equation; surround with AQUA." }]);
+      const saved = localStorage.getItem(KEY); if (saved) restore(JSON.parse(saved));
+      // Build a preview automatically when fields change
+      document.body.addEventListener("input", (e) => {
+        if (["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) buildPreview();
+      });
+    })();
+  </script>
+</body>
+</html>
